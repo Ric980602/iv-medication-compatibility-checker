@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IV Checker">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>IV Y-Site Compatibility Checker</title>
+<style>
+:root{
+  --bg:#f1f5f9;--card:#fff;--border:#cbd5e1;--text:#0f172a;--muted:#475569;
+  --primary:#1e3a8a;--primary-light:#eff6ff;--teal:#0f766e;--teal-light:#f0fdfa;
+  --red:#b91c1c;--red-bg:#fef2f2;--red-border:#fca5a5;
+  --amber:#b45309;--amber-bg:#fffbeb;--amber-border:#fcd34d;
+  --green:#15803d;--green-bg:#f0fdf4;--green-border:#86efac;
+  --grey:#475569;--grey-bg:#f8fafc;--grey-border:#94a3b8;
+  --blue:#1d4ed8;--blue-bg:#eff6ff;--blue-border:#93c5fd;
+}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.45;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+header{background:var(--text);color:#fff;padding:max(14px,env(safe-area-inset-top)) 18px 12px}
+header h1{margin:0;font-size:1.15rem}
+header p{margin:3px 0 0;font-size:.8rem;color:#94a3b8}
+.container{max-width:980px;margin:0 auto;padding:12px 14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.btn{padding:9px 14px;min-height:40px;border:1px solid var(--border);background:var(--card);border-radius:10px;font-weight:600;font-size:.86rem;color:var(--muted);white-space:nowrap;cursor:pointer}
+.btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-teal{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn-clear{border-color:var(--red-border);color:var(--red);background:var(--red-bg)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:12px}
+.label{font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px}
+input[type=search],input[type=text]{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:16px;background:#fff;color:var(--text);outline:none;-webkit-appearance:none}
+input:focus{border-color:var(--primary)}
+.chip-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:8px 13px;min-height:38px;border:1.5px solid var(--border);border-radius:999px;background:#fff;color:var(--text);font-size:.86rem;font-weight:600;cursor:pointer;user-select:none;-webkit-user-select:none}
+.chip small{font-weight:500;color:var(--muted)}
+.chip.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+.chip.selected small{color:#cbd5e1}
+.chip.im{border-style:dashed}
+.chip.custom{border-color:var(--grey-border);background:var(--grey-bg)}
+.chip.custom.selected{background:var(--grey);border-color:var(--grey);color:#fff}
+.chip.add{border-color:var(--teal);color:var(--teal);background:var(--teal-light)}
+.hint{font-size:.76rem;color:var(--muted);margin-top:8px}
+.fluid-row{display:flex;flex-wrap:wrap;gap:8px}
+.fluid-btn{padding:8px 14px;min-height:38px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-weight:600;font-size:.85rem;color:var(--muted);cursor:pointer}
+.fluid-btn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.summary{padding:14px 16px;border-radius:12px;border:2px solid;margin-bottom:12px}
+.summary h2{font-size:1.02rem;margin:0 0 4px}
+.s-red{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.s-amber{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
+.s-green{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+.s-grey{background:var(--grey-bg);border-color:var(--grey-border);color:var(--grey)}
+.s-blue{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue)}
+.item{padding:10px 12px;border-radius:9px;margin-top:8px;font-size:.88rem;border-left:5px solid;background:#fff;color:var(--text);border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
+.item.red{border-left-color:var(--red)}.item.amber{border-left-color:var(--amber)}.item.green{border-left-color:var(--green)}.item.grey{border-left-color:var(--grey-border)}.item.blue{border-left-color:var(--blue)}
+.item .head{font-weight:700}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:999px;margin:4px 4px 0 0;border:1px solid var(--border);color:var(--muted);background:#f8fafc}
+.tag.t-red{color:var(--red);border-color:var(--red-border);background:var(--red-bg)}
+.tag.t-amber{color:var(--amber);border-color:var(--amber-border);background:var(--amber-bg)}
+.tag.t-green{color:var(--green);border-color:var(--green-border);background:var(--green-bg)}
+.tag.t-blue{color:var(--blue);border-color:var(--blue-border);background:var(--blue-bg)}
+.src{font-size:.74rem;color:var(--muted);margin-top:4px}
+.seq{list-style:none;padding:0;margin:6px 0 0}
+.seq li{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1px solid var(--border);border-radius:9px;margin-bottom:7px;background:#f8fafc;font-size:.87rem}
+.num{min-width:28px;height:24px;border-radius:999px;background:var(--primary);color:#fff;font-weight:700;font-size:.74rem;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0}
+.num.flush{background:var(--teal)}.num.im{background:var(--blue)}.num.stop{background:var(--red)}
+.table-wrap{overflow:auto;-webkit-overflow-scrolling:touch;max-height:70vh}
+table{border-collapse:collapse;font-size:.74rem}
+th,td{border:1px solid var(--border);padding:6px 5px;text-align:center;min-width:34px}
+th{background:#334155;color:#fff;position:sticky;top:0;z-index:2;font-weight:600}
+th.corner{left:0;z-index:3}
+td.rowh{text-align:left;font-weight:600;background:#f1f5f9;white-space:nowrap;position:sticky;left:0;z-index:1}
+td.c{cursor:pointer;font-weight:700}
+td.red{background:var(--red-bg);color:var(--red)}td.amber{background:var(--amber-bg);color:var(--amber)}
+td.green{background:var(--green-bg);color:var(--green)}td.grey{background:#fff;color:#94a3b8}td.blue{background:var(--blue-bg);color:var(--blue)}
+td.self{background:#e2e8f0;color:#94a3b8}
+.scen h3{margin:0 0 4px;font-size:1rem}
+.scen .drugs{margin:8px 0}
+.scen ol{margin:6px 0 6px 18px;padding:0;font-size:.87rem}
+.scen .warn{font-size:.82rem;color:var(--red);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;font-size:.78rem;margin-bottom:8px}
+.legend span{padding:3px 8px;border-radius:7px}
+.disclaimer{font-size:.75rem;color:var(--muted);text-align:center;margin-top:14px}
+.hidden{display:none!important}
+.mylist td,.mylist th{text-align:left}
+.mylist th{position:static}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:.86rem;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>IV Y-Site Compatibility Checker</h1>
+  <p>GP clinic parenterals · Malaysia · Works offline · <span id="verLabel"></span></p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="btn active" data-tab="check">Checker</button>
+    <button class="btn" data-tab="scen">Clinical scenarios</button>
+    <button class="btn" data-tab="matrix">Matrix</button>
+    <button class="btn" data-tab="mine">My added meds <span id="mineCount"></span></button>
+    <button class="btn" data-tab="about">Sources</button>
+  </div>
+
+  <!-- CHECKER -->
+  <section id="tab-check">
+    <div class="card">
+      <div class="label">1. Tap 2 or more medicines</div>
+      <div class="row">
+        <div class="search-wrap"><input type="search" id="search" placeholder="Search generic or brand (e.g. Buscopan, Maxolon)" autocomplete="off" autocorrect="off" autocapitalize="off"></div>
+        <button class="btn btn-clear" id="clearBtn">Clear</button>
+      </div>
+      <div class="chip-grid" id="chips"></div>
+      <div class="hint">Dashed border = IM / not for IV push in clinic. Grey chip = a medicine you added (not yet in database).</div>
+      <div class="row" style="margin-top:12px">
+        <div class="search-wrap"><input type="text" id="otherInput" placeholder="Other medicine not listed? Type it here" autocomplete="off"></div>
+        <button class="btn btn-teal" id="addOtherBtn">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">2. Running drip / flush fluid</div>
+      <div class="fluid-row" id="fluids"></div>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <!-- SCENARIOS -->
+  <section id="tab-scen" class="hidden">
+    <div class="card" style="font-size:.85rem;color:var(--muted)">Typical adult doses for a GP setting — always adjust for weight, age, renal/hepatic function, pregnancy and allergies. Tap <b>Check this combination</b> to load it into the checker.</div>
+    <div id="scenList"></div>
+  </section>
+
+  <!-- MATRIX -->
+  <section id="tab-matrix" class="hidden">
+    <div class="card">
+      <div class="legend">
+        <span class="s-red">✕ Do not mix / co-run</span><span class="s-amber">⚠ Avoid / caution</span>
+        <span class="s-green">✓ Compatible data</span><span class="s-grey" style="border:1px solid var(--grey-border)">? No data</span><span class="s-blue">IM Not IV</span>
+      </div>
+      <div class="table-wrap" id="matrix"></div>
+      <div id="matrixDetail"></div>
+    </div>
+  </section>
+
+  <!-- MY ADDED MEDS -->
+  <section id="tab-mine" class="hidden">
+    <div class="card">
+      <div class="label">Medicines you typed in (saved on this device)</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:0">These are not in the database yet. Tap <b>Export</b> and save the file to your Google Drive folder <b>iv compatibility</b>. When you ask Claude to update, it will research them and add them to the next version.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn btn-primary" id="exportBtn">Export (CSV)</button>
+        <button class="btn" id="copyBtn">Copy as text</button>
+        <button class="btn btn-clear" id="wipeBtn">Clear list</button>
+      </div>
+      <div id="mineList"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="tab-about" class="hidden">
+    <div class="card" style="font-size:.86rem">
+      <div class="label">How to read the results</div>
+      <p><b>Y-site</b> = two drugs meeting in the same IV line (e.g. pushing a drug into the injection port of a running drip). A drug pair can precipitate, cloud, or lose potency even when each drug is fine on its own.</p>
+      <p><b>Evidence tags</b> on every result:</p>
+      <ul>
+        <li><span class="tag t-green">Published data</span> a compatibility study or reference table tested this pair.</li>
+        <li><span class="tag t-blue">Product label</span> the manufacturer's leaflet says so.</li>
+        <li><span class="tag t-amber">Clinical</span> a pharmacological problem (duplicate drugs, opposing actions), not a line problem.</li>
+        <li><span class="tag">Theory (pH)</span> expected to clash because one drug is very acidic and the other very alkaline — <b>not tested</b>.</li>
+        <li><span class="tag">No data</span> nothing published found. Give separately with a saline flush.</li>
+      </ul>
+      <p>Malaysian MOH guidance (Pharmaceutical Services Programme) currently publishes a <b>Dilution Guideline for Injectable Drugs – Part I Antimicrobial</b>; it advises following the package insert of the brand used at your facility. No MOH Y-site chart for GP drugs was found, so this tool uses product labels and published compatibility data.</p>
+      <div class="label" style="margin-top:14px">Sources</div>
+      <div id="srcList"></div>
+      <p class="disclaimer" style="text-align:left">Data version <span id="verLabel2"></span>. Reference aid for doctors only. Compatibility depends on brand, concentration and diluent. When in doubt: separate line or flush 10 mL 0.9% NaCl between drugs, and check with your pharmacist / Trissel's / Micromedex.</p>
+    </div>
+  </section>
+
+  <p class="disclaimer">Reference aid only — not a substitute for clinical judgement, the product insert, or pharmacist advice. When unsure, give separately with a 10 mL 0.9% NaCl flush.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const DATA_VERSION = "2026-12-17 (v1)";
+
+/* ---------- SOURCES ---------- */
+const SOURCES = {
+  eso:   {t:"Nexium I.V. (esomeprazole) US prescribing information, FDA 2023 — do not give with other drugs through the same IV site/tubing; flush before & after.", u:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/021689s038lbl.pdf"},
+  panto: {t:"Protonix I.V. (pantoprazole) prescribing information, Pfizer — flush line before & after; stop Y-site if precipitate/discolouration; incompatible with midazolam, zinc products.", u:"https://www.pfizermedical.com/protonix-iv"},
+  tram:  {t:"Tramal injection datasheet, Medsafe NZ — incompatible with diclofenac, indometacin, phenylbutazone, diazepam, flunitrazepam, midazolam, GTN; compatible with NaCl 0.9%, glucose 5%, Ringer's lactate.", u:"https://medsafe.govt.nz/profs/Datasheet/t/TramalcapSRtabinjoraldrops.pdf"},
+  pcm:   {t:"Simulated Y-site studies of IV paracetamol (acetaminophen) 10 mg/mL — ketorolac, diazepam and others physically incompatible within 4 h.", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC10173136"},
+  pcm2:  {t:"IV paracetamol Y-site compatibility study (acyclovir, diazepam incompatible).", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC3887589"},
+  hbk:   {t:"ASHP Handbook on Injectable Drugs (Trissel) — syringe & Y-site compatibility tables (promethazine, dimenhydrinate, furosemide, hydrocortisone entries).", u:"https://www.ashp.org/products-and-services/database-licensing-and-integration/handbook-on-injectable-drugs"},
+  ahfs:  {t:"AHFS / Drugs.com monograph — dimenhydrinate injection incompatibilities (incl. hydrocortisone sodium succinate, prochlorperazine, promethazine).", u:"https://www.drugs.com/monograph/dimenhydrinate.html"},
+  ketor: {t:"Ketorolac tromethamine injection prescribing information — do not mix in a small volume (syringe) with morphine, pethidine, promethazine or hydroxyzine: ketorolac precipitates.", u:"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ketorolac+tromethamine+injection"},
+  ceft:  {t:"MHRA Drug Safety Update — ceftriaxone incompatible with calcium-containing solutions (Hartmann's, Ringer's); never simultaneously via Y-site.", u:"https://www.gov.uk/drug-safety-update/ceftriaxone-rocephin-incompatible-with-solutions-containing-calcium"},
+  moh:   {t:"MOH Malaysia — Dilution Guideline for Injectable Drugs Part I: Antimicrobial (MOH/S/FAR/11.20(GU)-e).", u:"https://pharmacy.moh.gov.my/sites/default/files/document-upload/dilution-guideline-injectable-drugs-part-i-antimicrobial-april-2021-pdf.pdf"},
+  diclo: {t:"Diclofenac sodium 75 mg/3 mL SmPCs (HPRA Ireland, NAFDAC) — not for IV bolus; IV infusion only after dilution in 100–500 mL NaCl 0.9% or glucose 5% buffered with sodium bicarbonate; some brands IM only.", u:"https://assets.hpra.ie/products/Human/19871/Licence_PA0711-009-010_02102025152238.pdf"},
+  prom:  {t:"FDA 2023 — promethazine injection labelling update: deep IM preferred; severe tissue injury/gangrene with IV use.", u:"https://www.fda.gov/drugs/drug-alerts-and-statements/fda-requires-updates-labeling-promethazine-hydrochloride-injection-products"},
+  pall:  {t:"Scottish Palliative Care Guidelines — syringe pump compatibility tables (hyoscine butylbromide, metoclopramide).", u:"https://rightdecisions.scot.nhs.uk/scottish-palliative-care-guidelines/syringe-pump-driver-guidelines/syringe-pump-driver-compatibles/compatibility-and-stability-tables-for-subcutaneous-infusion-2a-to-7"},
+  furo:  {t:"Furosemide Y-site compatibility study, Intensive Care Med Exp 2020 — precipitates with several acidic drugs.", u:"https://link.springer.com/doi/10.1186/s40635-020-00311-5"},
+  label: {t:"Product package insert of the brand in use (MOH advice: follow the insert used at your facility).", u:""},
+  clin:  {t:"Clinical pharmacology principle (duplicate class / opposing action / additive sedation).", u:""},
+  ph:    {t:"pH-based prediction only — strongly acidic and strongly alkaline injections commonly precipitate when mixed. Not tested for this pair.", u:""}
+};
+
+/* ---------- DRUGS ----------
+ ph: acid (<5.5) | neut | alk (>8)
+ route: iv | im (IM/SC only in clinic) | imPref (IM preferred) | never (never IV)
+ fl: NS / D5 / HM : g=compatible a=caution r=incompatible
+*/
+const DRUGS = [
+ {id:"adrenaline", g:"Adrenaline (epinephrine)", b:["Adrenaline 1 mg/mL"], ph:"acid", phv:"2.2–5.0", route:"imPref",
+  admin:"Anaphylaxis: 0.5 mg (0.5 mL of 1 mg/mL) IM, anterolateral thigh; repeat every 5 min if needed. IV adrenaline only with monitoring by experienced staff.",
+  fl:{NS:"g",D5:"g",HM:"a"}, note:"Inactivated by alkaline solutions (e.g. sodium bicarbonate)."},
+ {id:"bromhexine", g:"Bromhexine", b:["Bisolvon"], ph:"acid", phv:"~3", route:"iv",
+  admin:"Slow IV over 2–3 min, or diluted in NaCl 0.9% / glucose 5%.",
+  fl:{NS:"g",D5:"g",HM:"a"}, note:"Acidic — bromhexine base can precipitate in alkaline solutions."},
+ {id:"ceftriaxone", g:"Ceftriaxone", b:["Rocephin"], ph:"neut", phv:"6.6–6.7", route:"iv",
+  admin:"1 g in 10 mL WFI slow IV over 2–4 min, or in 50–100 mL NaCl 0.9% over 30 min (follow MOH dilution guideline / insert).",
+  fl:{NS:"g",D5:"g",HM:"r"}, note:"NEVER with calcium-containing fluids (Hartmann's, Ringer's) via Y-site."},
+ {id:"chlorpheniramine", g:"Chlorpheniramine", b:["Piriton"], ph:"acid", phv:"4.0–5.2", route:"iv",
+  admin:"10 mg slow IV over 1 min (or IM). Warn about drowsiness — no driving.",
+  fl:{NS:"g",D5:"g",HM:"a"}},
+ {id:"cyanocobalamin", g:"Cyanocobalamin (Vit B12)", b:["Vitamin B12"], ph:"neut", phv:"4.5–7.0", route:"im",
+  admin:"IM / deep SC only — not given IV in clinic.", fl:{NS:"a",D5:"a",HM:"a"}},
+ {id:"dexamethasone", g:"Dexamethasone", b:["Dexa","Dexamethasone sodium phosphate"], ph:"neut", phv:"7.0–8.5", route:"iv",
+  admin:"4–8 mg slow IV over 1–2 min (fast push → perineal burning) or IM.",
+  fl:{NS:"g",D5:"g",HM:"g"}},
+ {id:"diclofenac", g:"Diclofenac", b:["Voren","Voltaren","Olfen"], ph:"alk", phv:"7.8–8.5", route:"im",
+  admin:"75 mg deep IM (gluteal). Not for IV bolus; IV only as buffered infusion per insert (hospital use).",
+  fl:{NS:"a",D5:"a",HM:"a"}, note:"Do not mix with other injections in the same syringe."},
+ {id:"dimenhydrinate", g:"Dimenhydrinate", b:["Dimenhydrinate inj","Dramamine"], ph:"neut", phv:"6.4–7.2", route:"iv",
+  admin:"50 mg diluted in 10 mL NaCl 0.9%, slow IV over ≥2 min (or IM).",
+  fl:{NS:"g",D5:"g",HM:"a"}, note:"Many incompatibilities (phenothiazines, hydrocortisone)."},
+ {id:"esomeprazole", g:"Esomeprazole", b:["Nexium"], ph:"alk", phv:"9–11", route:"iv", ppi:true,
+  admin:"40 mg slow IV over ≥3 min, or in 100 mL NaCl 0.9% over 10–30 min. Own line / flush before & after.",
+  fl:{NS:"g",D5:"a",HM:"g"}, note:"Label: do not give with ANY other drug through the same IV site or tubing. In glucose 5% use within 6 h."},
+ {id:"furosemide", g:"Furosemide (frusemide)", b:["Lasix"], ph:"alk", phv:"8.0–9.3", route:"iv",
+  admin:"20–40 mg slow IV, not faster than 4 mg/min (ototoxicity).",
+  fl:{NS:"g",D5:"a",HM:"g"}, note:"Alkaline — precipitates with acidic drugs and acidic glucose solutions."},
+ {id:"hydrocortisone", g:"Hydrocortisone", b:["Solu-Cortef","Efcortesol"], ph:"neut", phv:"7.0–8.0", route:"iv",
+  admin:"100–200 mg slow IV over 1–10 min (or IM).",
+  fl:{NS:"g",D5:"g",HM:"a"}},
+ {id:"hyoscine", g:"Hyoscine butylbromide", b:["Buscopan","Copan"], ph:"acid", phv:"3.7–5.5", route:"iv",
+  admin:"20 mg slow IV or IM. Avoid fast push (tachycardia, blurred vision). Caution: glaucoma, urinary retention, tachyarrhythmia.",
+  fl:{NS:"g",D5:"g",HM:"a"}},
+ {id:"ketorolac", g:"Ketorolac", b:["Toradol"], ph:"neut", phv:"6.9–7.9", route:"iv",
+  admin:"30 mg IV over ≥15 s or IM (≥65 y / <50 kg / renal impairment: 15 mg).",
+  fl:{NS:"g",D5:"g",HM:"g"}, note:"Precipitates with low-pH drugs in a small volume."},
+ {id:"mecobalamin", g:"Mecobalamin", b:["Methycobal"], ph:"neut", phv:"6.0–7.5", route:"iv",
+  admin:"500 mcg slow IV or IM. Light-sensitive — draw up immediately before use.",
+  fl:{NS:"g",D5:"a",HM:"a"}},
+ {id:"metoclopramide", g:"Metoclopramide", b:["Maxolon","Malon"], ph:"acid", phv:"4.5–6.5", route:"iv",
+  admin:"10 mg slow IV over ≥3 min (or IM). Max 5 days. Risk of acute dystonia (esp. young women).",
+  fl:{NS:"g",D5:"g",HM:"g"}},
+ {id:"pantoprazole", g:"Pantoprazole", b:["Controloc","Pantoloc"], ph:"alk", phv:"9–10.5", route:"iv", ppi:true,
+  admin:"40 mg reconstituted in 10 mL NaCl 0.9% slow IV over ≥2 min, or in 100 mL over 15 min. Flush before & after.",
+  fl:{NS:"g",D5:"g",HM:"a"}, note:"Stop at once if precipitate/discolouration at Y-site."},
+ {id:"paracetamol", g:"Paracetamol IV", b:["Perfalgan","Leniol"], ph:"neut", phv:"5.0–6.5", route:"iv",
+  admin:"1 g (≥50 kg) IV infusion over 15 min; 15 mg/kg if <50 kg. Do not add other drugs to the bottle.",
+  fl:{NS:"g",D5:"g",HM:"a"}, note:"Several drugs (ketorolac, diazepam) precipitate with it at Y-site."},
+ {id:"piracetam", g:"Piracetam", b:["Nootropil"], ph:"neut", phv:"~5.8", route:"iv",
+  admin:"Slow IV over 2–3 min or diluted infusion.", fl:{NS:"g",D5:"g",HM:"g"}},
+ {id:"prochlorperazine", g:"Prochlorperazine", b:["Stemetil"], ph:"acid", phv:"4.2–6.2", route:"imPref",
+  admin:"12.5 mg deep IM. IV use not standard in clinic (hypotension, EPS).",
+  fl:{NS:"g",D5:"g",HM:"a"}},
+ {id:"promethazine", g:"Promethazine", b:["Phenergan"], ph:"acid", phv:"4.0–5.5", route:"imPref",
+  admin:"25 mg deep IM preferred. IV: dilute to ≤1 mg/mL into a free-running line — risk of severe tissue injury/gangrene.",
+  fl:{NS:"g",D5:"g",HM:"a"}, note:"Many incompatibilities."},
+ {id:"tramadol", g:"Tramadol", b:["Tramal"], ph:"neut", phv:"6.0–6.8", route:"iv",
+  admin:"50–100 mg slow IV over 2–3 min (less nausea), or IM.",
+  fl:{NS:"g",D5:"g",HM:"g"}},
+ {id:"triamcinolone", g:"Triamcinolone (depot)", b:["Shincort","Kenacort"], ph:"neut", phv:"suspension", route:"never",
+  admin:"Deep IM / intra-articular ONLY. NEVER IV (suspension — embolism risk).", fl:{NS:"r",D5:"r",HM:"r"}},
+ {id:"vitbco", g:"Vitamin B complex", b:["Neurobion","Trovit"], ph:"acid", phv:"3.5–5.0", route:"imPref",
+  admin:"Check the brand insert: many B-complex ampoules are IM only; if IV allowed, slow push. Light-sensitive.",
+  fl:{NS:"g",D5:"g",HM:"a"}, note:"Thiamine is destroyed in alkaline solutions."}
+];
+
+/* ---------- PAIRS ----------
+ s: red | amber | green | grey     e: pub | label | clin | ph | none
+*/
+const PAIRS = [
+ ["diclofenac","tramadol","red","label","Tramadol injection is labelled incompatible with diclofenac-containing injections — precipitation.",["tram"]],
+ ["dimenhydrinate","promethazine","red","pub","Precipitate within 15 min in syringe (tested).",["hbk"]],
+ ["dimenhydrinate","prochlorperazine","red","pub","Listed as incompatible with dimenhydrinate. Also two sedating antiemetics — pick one.",["ahfs","clin"]],
+ ["dimenhydrinate","hydrocortisone","red","pub","Hydrocortisone sodium succinate is listed as incompatible with dimenhydrinate.",["ahfs"]],
+ ["hydrocortisone","promethazine","red","pub","Y-site table: promethazine 50 mg/mL + hydrocortisone sodium succinate → incompatible.",["hbk"]],
+ ["furosemide","promethazine","red","pub","White precipitate forms immediately at Y-site.",["hbk","furo"]],
+ ["ketorolac","promethazine","red","label","Ketorolac label: do not mix with promethazine in a small volume — ketorolac precipitates.",["ketor"]],
+ ["ketorolac","paracetamol","red","pub","Simulated Y-site: ketorolac + IV paracetamol showed incompatibility (particles) within 4 h.",["pcm"]],
+ ["diclofenac","ketorolac","red","clin","Two NSAIDs together — additive GI bleed and renal risk. Never combine.",["clin"]],
+ ["esomeprazole","pantoprazole","red","clin","Duplicate PPI — never give both.",["clin"]],
+ ["furosemide","metoclopramide","amber","ph","Alkaline furosemide commonly precipitates with acidic drugs; reported incompatible in some references. Do not co-run.",["ph","furo"]],
+ ["furosemide","hyoscine","amber","ph","Alkaline furosemide vs acidic hyoscine — precipitation expected. Separate & flush.",["ph"]],
+ ["furosemide","chlorpheniramine","amber","ph","Alkaline furosemide vs acidic chlorpheniramine — precipitation expected. Separate & flush.",["ph"]],
+ ["furosemide","prochlorperazine","amber","ph","Furosemide precipitates with phenothiazines (chlorpromazine, promethazine tested). Separate & flush.",["hbk","ph"]],
+ ["hyoscine","metoclopramide","amber","clin","No physical incompatibility reported, but opposing actions: Buscopan slows the gut, Maxolon speeds it up. Usually choose one.",["pall","clin"]],
+ ["metoclopramide","prochlorperazine","amber","clin","Both dopamine antagonists — additive risk of acute dystonia/EPS. Avoid combining.",["clin"]],
+ ["metoclopramide","promethazine","amber","clin","Additive sedation and EPS risk. Give separately if both truly needed.",["clin"]],
+ ["prochlorperazine","promethazine","amber","clin","Physically compatible for 15 min in syringe, but two phenothiazines — additive sedation, hypotension, EPS. Pick one.",["hbk","clin"]],
+ ["chlorpheniramine","promethazine","amber","clin","Two sedating antihistamines — duplicate therapy. Pick one.",["clin"]],
+ ["chlorpheniramine","dimenhydrinate","amber","clin","Two sedating antihistamines — additive sedation. Pick one.",["clin"]],
+ ["dexamethasone","hydrocortisone","amber","clin","Duplicate corticosteroids — choose one.",["clin"]],
+ ["mecobalamin","vitbco","amber","clin","Light- and pH-sensitive vitamin products — do not mix in one syringe.",["label"]],
+ ["dexamethasone","metoclopramide","green","pub","Commonly co-administered antiemetic pair; reported physically compatible. Still push separately with flush.",["hbk"]],
+ ["paracetamol","tramadol","grey","none","No line data found. Often given together: run paracetamol alone, flush, then tramadol.",[]],
+ ["ketorolac","tramadol","grey","none","Conflicting/limited reports. Give separately with a 10 mL NaCl flush.",[]]
+];
+
+/* ---------- SCENARIOS ---------- */
+const SCENARIOS = [
+ {name:"Acute gastritis / dyspepsia", ids:["pantoprazole","hyoscine"], fluid:"NS",
+  steps:["Flush 10 mL NaCl 0.9%","Buscopan 20 mg slow IV (if colicky pain)","Flush 10 mL NaCl 0.9%","Pantoprazole 40 mg slow IV over ≥2 min (or in 100 mL NS over 15 min)","Flush 10 mL NaCl 0.9%"],
+  warn:"Avoid NSAIDs (diclofenac, ketorolac). Red flags (haematemesis, melaena, weight loss, >55 y new symptoms) → refer."},
+ {name:"Gastroenteritis with vomiting", ids:["metoclopramide"], fluid:"NS",
+  steps:["Start NaCl 0.9% drip if dehydrated","Maxolon 10 mg slow IV over ≥3 min into drip port (or IM)","Flush / continue drip"],
+  warn:"Do not add Buscopan routinely (opposing gut actions). Avoid Maxolon if obstruction suspected; caution in young patients (dystonia)."},
+ {name:"Renal / biliary colic", ids:["hyoscine","diclofenac","tramadol"], fluid:"NS",
+  steps:["Diclofenac 75 mg deep IM (separate site) — OR ketorolac 30 mg IV (not both)","Flush 10 mL NaCl 0.9%","Buscopan 20 mg slow IV","Flush 10 mL NaCl 0.9%","If still severe: tramadol 50 mg slow IV","Flush 10 mL NaCl 0.9%"],
+  warn:"Never mix tramadol and diclofenac in one syringe (incompatible). Check renal function / NSAID contraindications."},
+ {name:"Acute urticaria / angioedema (no anaphylaxis)", ids:["chlorpheniramine","hydrocortisone"], fluid:"NS",
+  steps:["Flush 10 mL NaCl 0.9%","Piriton 10 mg slow IV over 1 min","Flush 10 mL NaCl 0.9%","Hydrocortisone 100–200 mg slow IV (or dexamethasone 4–8 mg — not both)","Flush 10 mL NaCl 0.9%"],
+  warn:"Any airway, breathing or circulation compromise = anaphylaxis → adrenaline IM first."},
+ {name:"Anaphylaxis", ids:["adrenaline","chlorpheniramine","hydrocortisone"], fluid:"NS",
+  steps:["ADRENALINE 0.5 mg IM (1 mg/mL) anterolateral thigh — FIRST, repeat every 5 min if needed","Lie flat / legs up, high-flow O₂, call ambulance","NaCl 0.9% 500–1000 mL fast bolus","After stabilising: Piriton 10 mg slow IV → flush → hydrocortisone 200 mg slow IV → flush"],
+  warn:"Antihistamine and steroid are second-line — never delay adrenaline for them."},
+ {name:"Acute vertigo with vomiting", ids:["prochlorperazine"], fluid:"NS",
+  steps:["Choose ONE: Stemetil 12.5 mg deep IM — OR — dimenhydrinate 50 mg diluted, slow IV over ≥2 min","Hydrate with NaCl 0.9% if needed"],
+  warn:"Never mix dimenhydrinate with Stemetil or promethazine (incompatible + additive sedation). Exclude central causes (HINTS, neuro signs)."},
+ {name:"Fever / pain needing IV analgesia", ids:["paracetamol","tramadol"], fluid:"NS",
+  steps:["Paracetamol 1 g IV infusion over 15 min — alone in its line","Flush 10 mL NaCl 0.9%","Tramadol 50–100 mg slow IV over 2–3 min if needed","Flush 10 mL NaCl 0.9%"],
+  warn:"Do not run ketorolac through the paracetamol line (incompatible)."}
+];
+
+/* ---------- STATE ---------- */
+const LS_CUSTOM = "ivc_custom_v1";
+const DRUG_MAP = Object.fromEntries(DRUGS.map(d=>[d.id,d]));
+const PAIR_MAP = {};
+PAIRS.forEach(p=>{ if(DRUG_MAP[p[0]]&&DRUG_MAP[p[1]]) PAIR_MAP[key(p[0],p[1])] = {s:p[2],e:p[3],why:p[4],src:p[5]}; });
+function key(a,b){ return [a,b].sort().join("|"); }
+
+let custom = loadCustom();     // [{name, firstAdded, lastUsed, count, checkedWith:[...]}]
+let selected = [];
+let fluid = "NS";
+let query = "";
+
+function loadCustom(){ try{ return JSON.parse(localStorage.getItem(LS_CUSTOM))||[]; }catch(e){ return []; } }
+function saveCustom(){ try{ localStorage.setItem(LS_CUSTOM, JSON.stringify(custom)); }catch(e){} updateMineCount(); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function cid(name){ return "custom:"+name.toLowerCase(); }
+function getDrug(id){
+  if(DRUG_MAP[id]) return DRUG_MAP[id];
+  const c = custom.find(x=>cid(x.name)===id);
+  return c ? {id, g:c.name, b:[], custom:true, route:"iv", fl:{}} : null;
+}
+function label(d){ return d.b && d.b.length ? `${d.g} <small>(${esc(d.b[0])})</small>` : esc(d.g); }
+function plain(d){ return d.b && d.b.length ? `${d.g} (${d.b[0]})` : d.g; }
+
+/* ---------- PAIR LOGIC ---------- */
+function pair(a,b){
+  if(a.id===b.id) return {s:"self"};
+  if(a.custom||b.custom) return {s:"grey",e:"none",why:`${(a.custom?a:b).g} is not in the database yet — give separately with a 10 mL NaCl 0.9% flush. Saved for the next update.`,src:[]};
+  for(const d of [a,b]){ if(d.route==="never") return {s:"red",e:"label",why:`${d.g} must NEVER be given IV — no line contact at all.`,src:["label"]}; }
+  if(a.ppi && b.ppi) return PAIR_MAP[key(a.id,b.id)];
+  const ppi = a.ppi?a:(b.ppi?b:null);
+  if(ppi){
+    const o = ppi===a?b:a;
+    if(o.route==="im") return {s:"blue",e:"label",why:`${o.g} is given IM — no line contact.`,src:[]};
+    const extra = (o.ph==="acid") ? ` ${o.g} is acidic (pH ${o.phv}) vs PPI pH ${ppi.phv} — precipitation/degradation expected.` : "";
+    return {s:"red",e:"label",why:`${ppi.g} label: do not run with other drugs through the same line. Give on its own, flush 10 mL NaCl 0.9% before and after.${extra}`,src:[ppi.id==="esomeprazole"?"eso":"panto"].concat(extra?["ph"]:[])};
+  }
+  const p = PAIR_MAP[key(a.id,b.id)];
+  if(p) return p;
+  for(const d of [a,b]){ if(d.route==="im") return {s:"blue",e:"label",why:`${d.g} is IM only in clinic — inject at a separate site, no line contact. Never mix in the same syringe.`,src:["label"]}; }
+  if((a.ph==="acid"&&b.ph==="alk")||(a.ph==="alk"&&b.ph==="acid")){
+    const [ac,al] = a.ph==="acid"?[a,b]:[b,a];
+    return {s:"amber",e:"ph",why:`Acidic ${ac.g} (pH ${ac.phv}) vs alkaline ${al.g} (pH ${al.phv}) — precipitation expected. Separate & flush.`,src:["ph"]};
+  }
+  return {s:"grey",e:"none",why:"No published compatibility data found. Push separately with a 10 mL NaCl 0.9% flush between.",src:[]};
+}
+const S_TXT = {red:"✕ Do not mix / co-run",amber:"⚠ Avoid / caution",green:"✓ Compatible data",grey:"? No data — separate",blue:"IM — not in line"};
+const S_SYM = {red:"✕",amber:"⚠",green:"✓",grey:"?",blue:"IM"};
+const E_TAG = {pub:["Published data","t-green"],label:["Product label","t-blue"],clin:["Clinical","t-amber"],ph:["Theory (pH) – not tested",""],none:["No data",""]};
+const S_ORDER = {red:0,amber:1,blue:2,grey:3,green:4};
+function srcHtml(list){ if(!list||!list.length) return ""; return `<div class="src">Source: ${list.map(k=>SOURCES[k]?esc(SOURCES[k].t.split(" — ")[0]):"").join("; ")}</div>`; }
+
+/* ---------- RENDER: CHIPS ---------- */
+function allChoices(){
+  const base = DRUGS.slice().sort((x,y)=>x.g.localeCompare(y.g));
+  const cus = custom.map(c=>getDrug(cid(c.name))).sort((x,y)=>x.g.localeCompare(y.g));
+  return base.concat(cus);
+}
+function renderChips(){
+  const q = query;
+  const list = allChoices().filter(d=>!q || (d.g+" "+(d.b||[]).join(" ")).toLowerCase().includes(q));
+  let html = list.map(d=>{
+    const cls = ["chip"]; if(selected.includes(d.id)) cls.push("selected"); if(d.custom) cls.push("custom");
+    if(d.route==="im"||d.route==="never"||d.route==="imPref") cls.push("im");
+    return `<button class="${cls.join(" ")}" data-id="${esc(d.id)}">${label(d)}</button>`;
+  }).join("");
+  if(q && !list.length) html = `<span class="hint">No match for "${esc(q)}".</span>`;
+  if(q) html += ` <button class="chip add" data-add="1">+ Add "${esc(document.getElementById("search").value.trim())}" as other medicine</button>`;
+  document.getElementById("chips").innerHTML = html;
+}
+function renderFluids(){
+  const F = [["NS","NaCl 0.9% (NS)"],["D5","Dextrose 5%"],["HM","Hartmann's / RL"],["NONE","No drip (bolus only)"]];
+  document.getElementById("fluids").innerHTML = F.map(([k,t])=>`<button class="fluid-btn ${fluid===k?"active":""}" data-fluid="${k}">${t}</button>`).join("");
+}
+
+/* ---------- RENDER: RESULTS ---------- */
+function evaluate(){
+  const area = document.getElementById("results");
+  const chosen = selected.map(getDrug).filter(Boolean);
+  if(!chosen.length){ area.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">Tap medicines above (or load a clinical scenario) to check every pair and get a safe push order.</div>`; return; }
+
+  const routeAlerts = [], fluidAlerts = [];
+  chosen.forEach(d=>{
+    if(d.custom) return;
+    if(d.route==="never") routeAlerts.push(["red",`<b>${plain(d)} — NEVER IV.</b> ${esc(d.admin)}`]);
+    else if(d.route==="im") routeAlerts.push(["blue",`<b>${plain(d)} — IM only in clinic.</b> ${esc(d.admin)}`]);
+    else if(d.route==="imPref") routeAlerts.push(["amber",`<b>${plain(d)} — IM preferred.</b> ${esc(d.admin)}`]);
+    if(fluid!=="NONE" && d.route!=="im" && d.route!=="never"){
+      const f = d.fl[fluid]; const fn = {NS:"NaCl 0.9%",D5:"Dextrose 5%",HM:"Hartmann's/RL"}[fluid];
+      if(f==="r") fluidAlerts.push(["red",`<b>${plain(d)} + ${fn}: INCOMPATIBLE.</b> ${esc(d.note||"")} Use NaCl 0.9% and flush.`,d.id==="ceftriaxone"?["ceft"]:["label"]]);
+      else if(f==="a") fluidAlerts.push(["amber",`<b>${plain(d)} + ${fn}:</b> limited data / reduced stability — prefer NaCl 0.9%. ${esc(d.note||"")}`,["label"]]);
+    }
+  });
+
+  const pairs = [];
+  for(let i=0;i<chosen.length;i++) for(let j=i+1;j<chosen.length;j++){
+    const r = pair(chosen[i],chosen[j]); pairs.push({a:chosen[i],b:chosen[j],r});
+  }
+  pairs.sort((x,y)=>S_ORDER[x.r.s]-S_ORDER[y.r.s]);
+
+  const has = s => pairs.some(p=>p.r.s===s) || routeAlerts.some(r=>r[0]===s) || fluidAlerts.some(r=>r[0]===s);
+  let overall = has("red")?"red":has("amber")?"amber":(pairs.some(p=>p.r.s==="grey")||chosen.some(d=>d.custom))?"grey":"green";
+  if(chosen.length===1 && !routeAlerts.length && !fluidAlerts.length) overall = "grey";
+  const title = {red:"✕ DO NOT MIX — incompatibility or route problem found",amber:"⚠ CAUTION — separate syringes, flush between",grey:"? No conflicts known — but limited data. Give separately with flush",green:"✓ No conflicts found — still give separately with flush"}[overall];
+  const fName = {NS:"NaCl 0.9%",D5:"Dextrose 5%",HM:"Hartmann's/RL",NONE:"no drip"}[fluid];
+  let h = `<div class="summary s-${overall}"><h2>${title}</h2><div style="font-size:.85rem;color:var(--text)">${chosen.length} medicine(s), ${pairs.length} pair(s) checked, with ${fName}.</div></div>`;
+
+  if(routeAlerts.length||fluidAlerts.length){
+    h += `<div class="card"><div class="label">Route & drip fluid alerts</div>`;
+    routeAlerts.forEach(([s,t])=>h+=`<div class="item ${s}">${t}</div>`);
+    fluidAlerts.forEach(([s,t,src])=>h+=`<div class="item ${s}">${t}${srcHtml(src)}</div>`);
+    h += `</div>`;
+  }
+  if(pairs.length){
+    h += `<div class="card"><div class="label">Pair-by-pair</div>`;
+    pairs.forEach(({a,b,r})=>{
+      const tag = E_TAG[r.e]||E_TAG.none;
+      h += `<div class="item ${r.s}"><div class="head">${S_SYM[r.s]} ${esc(plain(a))} + ${esc(plain(b))}</div>
+        <div>${esc(r.why)}</div><span class="tag ${tag[1]}">${tag[0]}</span><span class="tag">${S_TXT[r.s]}</span>${srcHtml(r.src)}</div>`;
+    });
+    h += `</div>`;
+  }
+  h += sequenceHtml(chosen);
+  area.innerHTML = h;
+}
+
+function sequenceHtml(chosen){
+  const iv = chosen.filter(d=>d.custom || d.route==="iv");
+  const im = chosen.filter(d=>!d.custom && (d.route==="im"||d.route==="imPref"));
+  const never = chosen.filter(d=>d.route==="never");
+  // urgent first (adrenaline), then PPI/paracetamol last (dedicated), others in between
+  const rank = d => d.id==="paracetamol"?2 : d.ppi?3 : 1;
+  iv.sort((x,y)=>rank(x)-rank(y));
+  let n=1, h = `<div class="card"><div class="label">Suggested order (S-A-S: saline – administer – saline)</div><ul class="seq">`;
+  chosen.filter(d=>d.id==="adrenaline").forEach(d=>{ h+=`<li><div class="num stop">1st</div><div><b>Adrenaline IM FIRST</b> if anaphylaxis. ${esc(d.admin)}</div></li>`; });
+  im.filter(d=>d.id!=="adrenaline").forEach(d=>{ h+=`<li><div class="num im">IM</div><div><b>${esc(plain(d))}</b> — own syringe, separate site. ${esc(d.admin)}</div></li>`; });
+  if(iv.length){
+    h += `<li><div class="num flush">S</div><div>Flush cannula with <b>10 mL NaCl 0.9%</b> to confirm patency.</div></li>`;
+    iv.forEach((d,i)=>{
+      const extra = d.ppi ? " <b>Pause the drip or use a dedicated line.</b>" : d.id==="paracetamol" ? " Run alone — no other drug into this line during the infusion." : "";
+      h += `<li><div class="num">${n++}</div><div><b>${esc(plain(d))}</b> — ${d.custom?"not in database: check insert for rate.":esc(d.admin)}${extra}</div></li>`;
+      h += `<li><div class="num flush">S</div><div>Flush <b>10 mL NaCl 0.9%</b>${i<iv.length-1?" before the next drug.":" — done."}</div></li>`;
+    });
+  }
+  never.forEach(d=>{ h+=`<li><div class="num stop">✕</div><div><b>${esc(plain(d))}</b> — NOT IV. ${esc(d.admin)}</div></li>`; });
+  h += `</ul><div class="hint">Never mix two drugs in one syringe unless a reference confirms it.</div></div>`;
+  return h;
+}
+
+/* ---------- SCENARIOS ---------- */
+function renderScenarios(){
+  document.getElementById("scenList").innerHTML = SCENARIOS.map((s,i)=>`
+    <div class="card scen"><h3>${esc(s.name)}</h3>
+      <div class="drugs">${s.ids.map(id=>`<span class="tag t-blue">${esc(plain(DRUG_MAP[id]))}</span>`).join(" ")}</div>
+      <ol>${s.steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
+      <div class="warn">⚠ ${esc(s.warn)}</div>
+      <button class="btn btn-primary" style="margin-top:10px" data-scen="${i}">Check this combination</button>
+    </div>`).join("");
+}
+
+/* ---------- MATRIX ---------- */
+function shortName(d){ return d.b && d.b.length ? d.b[0].split(" ")[0] : d.g.split(" ")[0]; }
+function renderMatrix(){
+  const list = DRUGS.slice().sort((x,y)=>x.g.localeCompare(y.g));
+  let h = `<table><thead><tr><th class="corner">Drug</th>${list.map(d=>`<th>${esc(shortName(d))}</th>`).join("")}</tr></thead><tbody>`;
+  list.forEach(r=>{
+    h += `<tr><td class="rowh">${esc(shortName(r))}</td>`;
+    list.forEach(c=>{
+      const p = pair(r,c);
+      h += p.s==="self" ? `<td class="self">—</td>` : `<td class="c ${p.s}" data-a="${r.id}" data-b="${c.id}">${S_SYM[p.s]}</td>`;
+    });
+    h += `</tr>`;
+  });
+  document.getElementById("matrix").innerHTML = h + `</tbody></table>`;
+}
+
+/* ---------- CUSTOM MEDS ---------- */
+function addCustom(raw){
+  const name = raw.trim().replace(/\s+/g," ");
+  if(!name) return;
+  if(name.length>60){ toast("Name too long"); return; }
+  const lower = name.toLowerCase();
+  const known = DRUGS.find(d=>d.g.toLowerCase()===lower || d.b.some(b=>b.toLowerCase()===lower));
+  if(known){ if(!selected.includes(known.id)) selected.push(known.id); toast(`${known.g} is already in the list`); refresh(); return; }
+  let c = custom.find(x=>x.name.toLowerCase()===lower);
+  if(!c){ c = {name, firstAdded:today(), lastUsed:today(), count:0, checkedWith:[]}; custom.push(c); toast(`Saved "${name}" for the next update`); }
+  const id = cid(c.name);
+  if(!selected.includes(id)) selected.push(id);
+  saveCustom(); refresh();
+}
+function logCustomUse(){
+  const names = selected.map(getDrug).filter(Boolean).map(d=>d.g);
+  let changed=false;
+  custom.forEach(c=>{
+    if(selected.includes(cid(c.name))){
+      c.lastUsed = today(); c.count=(c.count||0)+1; changed=true;
+      names.filter(n=>n!==c.name).forEach(n=>{ if(!c.checkedWith.includes(n)) c.checkedWith.push(n); });
+    }
+  });
+  if(changed) saveCustom();
+}
+function updateMineCount(){ document.getElementById("mineCount").textContent = custom.length?`(${custom.length})`:""; }
+function renderMine(){
+  const el = document.getElementById("mineList");
+  if(!custom.length){ el.innerHTML = `<p class="hint">No medicines added yet. Use "Other medicine" on the Checker tab.</p>`; return; }
+  el.innerHTML = `<div class="table-wrap"><table class="mylist" style="width:100%"><thead><tr><th>Medicine</th><th>Added</th><th>Checked with</th><th></th></tr></thead><tbody>${
+    custom.map((c,i)=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.firstAdded)}</td><td>${esc(c.checkedWith.join(", ")||"—")}</td><td><button class="btn btn-clear" style="min-height:32px;padding:4px 10px" data-del="${i}">✕</button></td></tr>`).join("")
+  }</tbody></table></div>`;
+}
+function csv(){
+  const q = s => `"${String(s).replace(/"/g,'""')}"`;
+  const rows = [["medicine","first_added","last_used","times_checked","checked_with","device","app_data_version"]];
+  const dev = /iPad/.test(navigator.userAgent)?"iPad":/iPhone/.test(navigator.userAgent)?"iPhone":"other";
+  custom.forEach(c=>rows.push([c.name,c.firstAdded,c.lastUsed,c.count||0,c.checkedWith.join("; "),dev,DATA_VERSION]));
+  return rows.map(r=>r.map(q).join(",")).join("\n");
+}
+async function exportCsv(){
+  if(!custom.length){ toast("Nothing to export yet"); return; }
+  const fname = `iv-new-meds-${today()}.csv`;
+  const file = new File([csv()], fname, {type:"text/csv"});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:fname}); return; }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+  toast("Downloaded — save it to Google Drive › iv compatibility");
+}
+async function copyText(){
+  if(!custom.length){ toast("Nothing to copy yet"); return; }
+  try{ await navigator.clipboard.writeText(csv()); toast("Copied"); }catch(e){ toast("Copy failed — use Export"); }
+}
+
+/* ---------- MISC ---------- */
+function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),2200); }
+function refresh(){ renderChips(); evaluate(); logCustomUse(); }
+function switchTab(t){
+  document.querySelectorAll(".tabs .btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
+  ["check","scen","matrix","mine","about"].forEach(x=>document.getElementById("tab-"+x).classList.toggle("hidden",x!==t));
+  if(t==="mine") renderMine();
+  window.scrollTo(0,0);
+}
+
+document.querySelector(".tabs").addEventListener("click",e=>{ const b=e.target.closest("[data-tab]"); if(b) switchTab(b.dataset.tab); });
+document.getElementById("chips").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.add){ addCustom(document.getElementById("search").value); document.getElementById("search").value=""; query=""; renderChips(); return; }
+  const id=b.dataset.id; selected = selected.includes(id)?selected.filter(x=>x!==id):selected.concat(id); refresh();
+});
+document.getElementById("search").addEventListener("input",e=>{ query=e.target.value.trim().toLowerCase(); renderChips(); });
+document.getElementById("clearBtn").addEventListener("click",()=>{ selected=[]; query=""; document.getElementById("search").value=""; refresh(); });
+document.getElementById("fluids").addEventListener("click",e=>{ const b=e.target.closest("[data-fluid]"); if(b){ fluid=b.dataset.fluid; renderFluids(); evaluate(); } });
+document.getElementById("addOtherBtn").addEventListener("click",()=>{ const i=document.getElementById("otherInput"); addCustom(i.value); i.value=""; i.blur(); });
+document.getElementById("otherInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); document.getElementById("addOtherBtn").click(); } });
+document.getElementById("scenList").addEventListener("click",e=>{ const b=e.target.closest("[data-scen]"); if(!b) return; const s=SCENARIOS[+b.dataset.scen]; selected=s.ids.slice(); fluid=s.fluid; renderFluids(); switchTab("check"); refresh(); });
+document.getElementById("matrix").addEventListener("click",e=>{
+  const c=e.target.closest("td[data-a]"); if(!c) return;
+  const a=DRUG_MAP[c.dataset.a], b=DRUG_MAP[c.dataset.b], r=pair(a,b), tag=E_TAG[r.e]||E_TAG.none;
+  document.getElementById("matrixDetail").innerHTML = `<div class="item ${r.s}" style="margin-top:12px"><div class="head">${S_SYM[r.s]} ${esc(plain(a))} + ${esc(plain(b))}</div><div>${esc(r.why)}</div><span class="tag ${tag[1]}">${tag[0]}</span>${srcHtml(r.src)}</div>`;
+});
+document.getElementById("mineList").addEventListener("click",e=>{ const b=e.target.closest("[data-del]"); if(!b) return; const c=custom[+b.dataset.del]; custom.splice(+b.dataset.del,1); selected=selected.filter(x=>x!==cid(c.name)); saveCustom(); renderMine(); renderChips(); evaluate(); });
+document.getElementById("exportBtn").addEventListener("click",exportCsv);
+document.getElementById("copyBtn").addEventListener("click",copyText);
+document.getElementById("wipeBtn").addEventListener("click",()=>{ if(confirm("Clear all added medicines? Export first if you haven't.")){ custom=[]; selected=selected.filter(id=>!id.startsWith("custom:")); saveCustom(); renderMine(); refresh(); } });
+
+document.getElementById("srcList").innerHTML = Object.values(SOURCES).filter(s=>s.u).map(s=>`<div class="item grey" style="font-size:.8rem">${esc(s.t)}<br><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.u.replace(/^https?:\/\//,"").slice(0,60))}…</a></div>`).join("");
+document.getElementById("verLabel").textContent = "Data " + DATA_VERSION;
+document.getElementById("verLabel2").textContent = DATA_VERSION;
+
+renderFluids(); renderScenarios(); renderMatrix(); updateMineCount(); refresh();
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
