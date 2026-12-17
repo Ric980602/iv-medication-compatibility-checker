@@ -194,7 +194,7 @@ td.self{background:#e2e8f0;color:#94a3b8}
 
 <script>
 "use strict";
-const DATA_VERSION = "2026-12-17 (v1.1)";
+const DATA_VERSION = "2026-12-18 (v1.2)";
 
 /* ---------- SOURCES ---------- */
 const SOURCES = {
@@ -212,6 +212,7 @@ const SOURCES = {
   prom:  {t:"FDA 2023 — promethazine injection labelling update: deep IM preferred; severe tissue injury/gangrene with IV use.", u:"https://www.fda.gov/drugs/drug-alerts-and-statements/fda-requires-updates-labeling-promethazine-hydrochloride-injection-products"},
   pall:  {t:"Scottish Palliative Care Guidelines — syringe pump compatibility tables (hyoscine butylbromide, metoclopramide).", u:"https://rightdecisions.scot.nhs.uk/scottish-palliative-care-guidelines/syringe-pump-driver-guidelines/syringe-pump-driver-compatibles/compatibility-and-stability-tables-for-subcutaneous-infusion-2a-to-7"},
   furo:  {t:"Furosemide Y-site compatibility study, Intensive Care Med Exp 2020 — precipitates with several acidic drugs.", u:"https://link.springer.com/doi/10.1186/s40635-020-00311-5"},
+  rani:  {t:"MOH Malaysia press statement 30 Oct 2019 — recall of ranitidine products (incl. Zantac injection) for NDMA impurity. Check current registration on NPRA QUEST3+.", u:"https://www.moh.gov.my/images/kenyataan-media/2020/KENYATAAN_AKHBAR_KPK_30_OKT_2019_RANITIDINE.pdf"},
   label: {t:"Product package insert of the brand in use (MOH advice: follow the insert used at your facility).", u:""},
   clin:  {t:"Clinical pharmacology principle (duplicate class / opposing action / additive sedation).", u:""},
   ph:    {t:"pH-based prediction only — strongly acidic and strongly alkaline injections commonly precipitate when mixed. Not tested for this pair.", u:""}
@@ -273,6 +274,10 @@ const DRUGS = [
  {id:"paracetamol", g:"Paracetamol IV", b:["Perfalgan","Leniol"], ph:"neut", phv:"5.0–6.5", route:"iv",
   admin:"1 g (≥50 kg) IV infusion over 15 min; 15 mg/kg if <50 kg. Do not add other drugs to the bottle.",
   fl:{NS:"g",D5:"g",HM:"a"}, note:"Several drugs (ketorolac, diazepam) precipitate with it at Y-site."},
+ {id:"ranitidine", g:"Ranitidine", b:["Zantac"], ph:"neut", phv:"6.7–7.3", route:"iv",
+  admin:"50 mg diluted to 20 mL NaCl 0.9%, slow IV over ≥5 min (or 50 mg IM undiluted). Reduce dose in renal impairment.",
+  fl:{NS:"g",D5:"g",HM:"g"},
+  alert:"Ranitidine products were recalled in Malaysia in Oct 2019 (NDMA impurity). Confirm the product you stock is currently registered (NPRA QUEST3+).", alertSrc:["rani"]},
  {id:"piracetam", g:"Piracetam", b:["Nootropil"], ph:"neut", phv:"~5.8", route:"iv",
   admin:"Slow IV over 2–3 min or diluted infusion.", fl:{NS:"g",D5:"g",HM:"g"}},
  {id:"prochlorperazine", g:"Prochlorperazine", b:["Stemetil"], ph:"acid", phv:"4.2–6.2", route:"imPref",
@@ -297,36 +302,66 @@ const DRUGS = [
 const PAIRS = [
  ["diclofenac","tramadol","red","label","Tramadol injection is labelled incompatible with diclofenac-containing injections — precipitation.",["tram"]],
  ["dimenhydrinate","promethazine","red","pub","Precipitate within 15 min in syringe (tested).",["hbk"]],
- ["dimenhydrinate","prochlorperazine","red","pub","Listed as incompatible with dimenhydrinate. Also two sedating antiemetics — pick one.",["ahfs","clin"]],
+ ["dimenhydrinate","prochlorperazine","red","pub","Listed as incompatible with dimenhydrinate (precipitation).",["ahfs"]],
  ["dimenhydrinate","hydrocortisone","red","pub","Hydrocortisone sodium succinate is listed as incompatible with dimenhydrinate.",["ahfs"]],
  ["hydrocortisone","promethazine","red","pub","Y-site table: promethazine 50 mg/mL + hydrocortisone sodium succinate → incompatible.",["hbk"]],
  ["furosemide","promethazine","red","pub","White precipitate forms immediately at Y-site.",["hbk","furo"]],
  ["ketorolac","promethazine","red","label","Ketorolac label: do not mix with promethazine in a small volume — ketorolac precipitates.",["ketor"]],
  ["ketorolac","paracetamol","red","pub","Simulated Y-site: ketorolac + IV paracetamol showed incompatibility (particles) within 4 h.",["pcm"]],
- ["diclofenac","ketorolac","red","clin","Two NSAIDs together — additive GI bleed and renal risk. Never combine.",["clin"]],
- ["esomeprazole","pantoprazole","red","clin","Duplicate PPI — never give both.",["clin"]],
  ["furosemide","metoclopramide","amber","ph","Alkaline furosemide commonly precipitates with acidic drugs; reported incompatible in some references. Do not co-run.",["ph","furo"]],
  ["furosemide","hyoscine","amber","ph","Alkaline furosemide vs acidic hyoscine — precipitation expected. Separate & flush.",["ph"]],
  ["furosemide","chlorpheniramine","amber","ph","Alkaline furosemide vs acidic chlorpheniramine — precipitation expected. Separate & flush.",["ph"]],
  ["furosemide","prochlorperazine","amber","ph","Furosemide precipitates with phenothiazines (chlorpromazine, promethazine tested). Separate & flush.",["hbk","ph"]],
  ["hyoscine","metoclopramide","amber","clin","No physical incompatibility reported, but opposing actions: Buscopan slows the gut, Maxolon speeds it up. Usually choose one.",["pall","clin"]],
- ["metoclopramide","prochlorperazine","amber","clin","Both dopamine antagonists — additive risk of acute dystonia/EPS. Avoid combining.",["clin"]],
- ["metoclopramide","promethazine","amber","clin","Additive sedation and EPS risk. Give separately if both truly needed.",["clin"]],
- ["prochlorperazine","promethazine","amber","clin","Physically compatible for 15 min in syringe, but two phenothiazines — additive sedation, hypotension, EPS. Pick one.",["hbk","clin"]],
- ["chlorpheniramine","promethazine","amber","clin","Two sedating antihistamines — duplicate therapy. Pick one.",["clin"]],
- ["chlorpheniramine","dimenhydrinate","amber","clin","Two sedating antihistamines — additive sedation. Pick one.",["clin"]],
- ["dexamethasone","hydrocortisone","amber","clin","Duplicate corticosteroids — choose one.",["clin"]],
- ["mecobalamin","vitbco","amber","clin","Light- and pH-sensitive vitamin products — do not mix in one syringe.",["label"]],
+ ["prochlorperazine","promethazine","green","pub","Physically compatible for 15 min in the same syringe (tested). Still give separately.",["hbk"]],
+ ["mecobalamin","vitbco","amber","label","Light- and pH-sensitive vitamin products — do not mix in one syringe.",["label"]],
  ["dexamethasone","metoclopramide","green","pub","Commonly co-administered antiemetic pair; reported physically compatible. Still push separately with flush.",["hbk"]],
  ["paracetamol","tramadol","grey","none","No line data found. Often given together: run paracetamol alone, flush, then tramadol.",[]],
  ["ketorolac","tramadol","grey","none","Conflicting/limited reports. Give separately with a 10 mL NaCl flush.",[]]
 ];
 
+/* ---------- SAME-PURPOSE GROUPS (clinical duplication) ---------- */
+const GROUPS = [
+ {name:"Acid suppression", ids:["esomeprazole","pantoprazole","ranitidine"], s:"amber",
+  why:"Two acid-suppressing drugs — no added benefit over a PPI alone. Use one.",
+  tip:"Use ONE: a PPI (pantoprazole or esomeprazole) is preferred. Never two PPIs; don't add ranitidine on top of a PPI."},
+ {name:"Antiemetics", ids:["metoclopramide","prochlorperazine","dimenhydrinate","promethazine"], s:"amber",
+  why:"Two antiemetics at once — start with one; add a second (different class) only if the first fails after an adequate dose.",
+  tip:"Start with ONE (e.g. Maxolon for gastric stasis/gastroenteritis, Stemetil or dimenhydrinate for vertigo). Don't give two dopamine blockers (Maxolon + Stemetil/promethazine) — dystonia risk."},
+ {name:"Sedating antihistamines", ids:["chlorpheniramine","promethazine","dimenhydrinate"], s:"amber",
+  why:"Two sedating antihistamines — additive drowsiness, anticholinergic effects and falls risk. Pick one.",
+  tip:"Use ONE (Piriton for allergy). Dimenhydrinate and promethazine are also antihistamines — don't add Piriton on top."},
+ {name:"NSAIDs", ids:["diclofenac","ketorolac"], s:"red",
+  why:"Two NSAIDs — additive GI bleeding and kidney injury with no extra pain relief. Never combine.",
+  tip:"Use ONE NSAID only. Add paracetamol or tramadol if more analgesia is needed."},
+ {name:"Corticosteroids", ids:["dexamethasone","hydrocortisone","triamcinolone"], s:"amber",
+  why:"Two corticosteroids — duplicate therapy. Choose one at an adequate dose.",
+  tip:"Use ONE steroid (hydrocortisone or dexamethasone for allergy; triamcinolone depot is IM/IA only)."},
+ {name:"Vitamin B12 products", ids:["cyanocobalamin","mecobalamin","vitbco"], s:"amber",
+  why:"Duplicate vitamin B12 — most B-complex injections (e.g. Neurobion) already contain B12. Choose one product.",
+  tip:"Use ONE B12 product — check whether the B-complex ampoule already contains B12."}
+];
+const DUP_OVERRIDE = {
+ "esomeprazole|pantoprazole": {s:"red", why:"Two PPIs — never give both."},
+ "metoclopramide|prochlorperazine": {s:"red", why:"Two dopamine-blocking antiemetics — high risk of acute dystonia/EPS. Don't combine."},
+ "metoclopramide|promethazine": {s:"amber", why:"Both block dopamine — additive EPS and sedation. Use one."},
+ "prochlorperazine|promethazine": {s:"amber", why:"Two phenothiazines — additive sedation, hypotension and EPS. Pick one."},
+ "dimenhydrinate|promethazine": {s:"amber", why:"Two sedating antihistamine antiemetics — duplicate therapy."}
+};
+function dup(a,b){
+  if(a.custom||b.custom) return null;
+  const gs = GROUPS.filter(g=>g.ids.includes(a.id)&&g.ids.includes(b.id));
+  if(!gs.length) return null;
+  const o = DUP_OVERRIDE[key(a.id,b.id)];
+  return {s:o?o.s:gs[0].s, why:o?o.why:gs[0].why, group:gs.map(g=>g.name).join(" / ")};
+}
+function worse(x,y){ return S_ORDER[x]<=S_ORDER[y]?x:y; }
+
 /* ---------- SCENARIOS ---------- */
 const SCENARIOS = [
  {name:"Acute gastritis / dyspepsia", ids:["pantoprazole","hyoscine"], fluid:"NS",
   steps:["Flush 10 mL NaCl 0.9%","Buscopan 20 mg slow IV (if colicky pain)","Flush 10 mL NaCl 0.9%","Pantoprazole 40 mg slow IV over ≥2 min (or in 100 mL NS over 15 min)","Flush 10 mL NaCl 0.9%"],
-  warn:"Avoid NSAIDs (diclofenac, ketorolac). Red flags (haematemesis, melaena, weight loss, >55 y new symptoms) → refer."},
+  warn:"One acid suppressant only — don't add ranitidine to a PPI. Avoid NSAIDs (diclofenac, ketorolac). Red flags (haematemesis, melaena, weight loss, >55 y new symptoms) → refer."},
  {name:"Gastroenteritis with vomiting", ids:["metoclopramide"], fluid:"NS",
   steps:["Start NaCl 0.9% drip if dehydrated","Maxolon 10 mg slow IV over ≥3 min into drip port (or IM)","Flush / continue drip"],
   warn:"Do not add Buscopan routinely (opposing gut actions). Avoid Maxolon if obstruction suspected; caution in young patients (dystonia)."},
@@ -374,10 +409,16 @@ function plain(d){ return d.b && d.b.length ? `${d.g} (${d.b[0]})` : d.g; }
 
 /* ---------- PAIR LOGIC ---------- */
 function pair(a,b){
+  const r = linePair(a,b);
+  if(r.s==="self") return r;
+  const d = dup(a,b);
+  if(!d) return r;
+  return Object.assign({}, r, {dup:d, lineS:r.s, s:worse(r.s,d.s)});
+}
+function linePair(a,b){
   if(a.id===b.id) return {s:"self"};
   if(a.custom||b.custom) return {s:"grey",e:"none",why:`${(a.custom?a:b).g} is not in the database yet — give separately with a 10 mL NaCl 0.9% flush. Saved for the next update.`,src:[]};
   for(const d of [a,b]){ if(d.route==="never") return {s:"red",e:"label",why:`${d.g} must NEVER be given IV — no line contact at all.`,src:["label"]}; }
-  if(a.ppi && b.ppi) return PAIR_MAP[key(a.id,b.id)];
   const ppi = a.ppi?a:(b.ppi?b:null);
   if(ppi){
     const o = ppi===a?b:a;
@@ -398,6 +439,7 @@ const S_TXT = {red:"✕ Do not mix / co-run",amber:"⚠ Avoid / caution",green:"
 const S_SYM = {red:"✕",amber:"⚠",green:"✓",grey:"?",blue:"IM"};
 const E_TAG = {pub:["Published data","t-green"],label:["Product label","t-blue"],clin:["Clinical","t-amber"],ph:["Theory (pH) – not tested",""],none:["No data",""]};
 const S_ORDER = {red:0,amber:1,blue:2,grey:3,green:4};
+function dupHtml(d){ return d ? `<div style="margin-top:6px"><b>Same purpose (${esc(d.group)}):</b> ${esc(d.why)}</div><span class="tag t-amber">Clinical – duplicate therapy</span><span class="tag ${d.s==="red"?"t-red":"t-amber"}">${d.s==="red"?"✕ Never combine":"⚠ Usually use one"}</span>` : ""; }
 function srcHtml(list){ if(!list||!list.length) return ""; return `<div class="src">Source: ${list.map(k=>SOURCES[k]?esc(SOURCES[k].t.split(" — ")[0]):"").join("; ")}</div>`; }
 
 /* ---------- RENDER: CHIPS ---------- */
@@ -435,6 +477,7 @@ function evaluate(){
     if(d.route==="never") routeAlerts.push(["red",`<b>${plain(d)} — NEVER IV.</b> ${esc(d.admin)}`]);
     else if(d.route==="im") routeAlerts.push(["blue",`<b>${plain(d)} — IM only in clinic.</b> ${esc(d.admin)}`]);
     else if(d.route==="imPref") routeAlerts.push(["amber",`<b>${plain(d)} — IM preferred.</b> ${esc(d.admin)}`]);
+    if(d.alert) routeAlerts.push(["amber",`<b>${plain(d)}:</b> ${esc(d.alert)}${srcHtml(d.alertSrc)}`]);
     if(fluid!=="NONE" && d.route!=="im" && d.route!=="never"){
       const f = d.fl[fluid]; const fn = {NS:"NaCl 0.9%",D5:"Dextrose 5%",HM:"Hartmann's/RL"}[fluid];
       if(f==="r") fluidAlerts.push(["red",`<b>${plain(d)} + ${fn}: INCOMPATIBLE.</b> ${esc(d.note||"")} Use NaCl 0.9% and flush.`,d.id==="ceftriaxone"?["ceft"]:["label"]]);
@@ -453,7 +496,8 @@ function evaluate(){
   if(chosen.length===1 && !routeAlerts.length && !fluidAlerts.length) overall = "grey";
   const title = {red:"✕ DO NOT MIX — incompatibility or route problem found",amber:"⚠ CAUTION — separate syringes, flush between",grey:"? No conflicts known — but limited data. Give separately with flush",green:"✓ No conflicts found — still give separately with flush"}[overall];
   const fName = {NS:"NaCl 0.9%",D5:"Dextrose 5%",HM:"Hartmann's/RL",NONE:"no drip"}[fluid];
-  let h = `<div class="summary s-${overall}"><h2>${title}</h2><div style="font-size:.85rem;color:var(--text)">${chosen.length} medicine(s), ${pairs.length} pair(s) checked, with ${fName}.</div></div>`;
+  const nDup = pairs.filter(p=>p.r.dup).length;
+  let h = `<div class="summary s-${overall}"><h2>${title}</h2><div style="font-size:.85rem;color:var(--text)">${chosen.length} medicine(s), ${pairs.length} pair(s) checked, with ${fName}.${nDup?` <b>${nDup} same-purpose (duplicate) combination(s)</b> — see below.`:""}</div></div>`;
 
   if(routeAlerts.length||fluidAlerts.length){
     h += `<div class="card"><div class="label">Route & drip fluid alerts</div>`;
@@ -466,7 +510,7 @@ function evaluate(){
     pairs.forEach(({a,b,r})=>{
       const tag = E_TAG[r.e]||E_TAG.none;
       h += `<div class="item ${r.s}"><div class="head">${S_SYM[r.s]} ${esc(plain(a))} + ${esc(plain(b))}</div>
-        <div>${esc(r.why)}</div><span class="tag ${tag[1]}">${tag[0]}</span><span class="tag">${S_TXT[r.s]}</span>${srcHtml(r.src)}</div>`;
+        <div><b>In the line:</b> ${esc(r.why)}</div><span class="tag ${tag[1]}">${tag[0]}</span><span class="tag">${S_TXT[r.lineS||r.s]}</span>${srcHtml(r.src)}${dupHtml(r.dup)}</div>`;
     });
     h += `</div>`;
   }
@@ -499,7 +543,12 @@ function sequenceHtml(chosen){
 
 /* ---------- SCENARIOS ---------- */
 function renderScenarios(){
-  document.getElementById("scenList").innerHTML = SCENARIOS.map((s,i)=>`
+  const dd = `<div class="card scen"><h3>Don't double up — same-purpose drugs</h3>
+    <p style="font-size:.84rem;color:var(--muted);margin:4px 0 8px">These are usually not given together because they do the same job. The checker flags them automatically.</p>
+    ${GROUPS.map(g=>`<div class="item ${g.s==="red"?"red":"amber"}"><div class="head">${esc(g.name)}</div>
+      <div class="drugs" style="margin:4px 0">${g.ids.map(id=>`<span class="tag">${esc(plain(DRUG_MAP[id]))}</span>`).join(" ")}</div>${esc(g.tip)}</div>`).join("")}
+    <div class="item amber"><div class="head">Opposing actions</div>Buscopan (slows the gut) + Maxolon (speeds it up) — usually choose one.</div></div>`;
+  document.getElementById("scenList").innerHTML = dd + SCENARIOS.map((s,i)=>`
     <div class="card scen"><h3>${esc(s.name)}</h3>
       <div class="drugs">${s.ids.map(id=>`<span class="tag t-blue">${esc(plain(DRUG_MAP[id]))}</span>`).join(" ")}</div>
       <ol>${s.steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
@@ -604,7 +653,7 @@ document.getElementById("scenList").addEventListener("click",e=>{ const b=e.targ
 document.getElementById("matrix").addEventListener("click",e=>{
   const c=e.target.closest("td[data-a]"); if(!c) return;
   const a=DRUG_MAP[c.dataset.a], b=DRUG_MAP[c.dataset.b], r=pair(a,b), tag=E_TAG[r.e]||E_TAG.none;
-  document.getElementById("matrixDetail").innerHTML = `<div class="item ${r.s}" style="margin-top:12px"><div class="head">${S_SYM[r.s]} ${esc(plain(a))} + ${esc(plain(b))}</div><div>${esc(r.why)}</div><span class="tag ${tag[1]}">${tag[0]}</span>${srcHtml(r.src)}</div>`;
+  document.getElementById("matrixDetail").innerHTML = `<div class="item ${r.s}" style="margin-top:12px"><div class="head">${S_SYM[r.s]} ${esc(plain(a))} + ${esc(plain(b))}</div><div><b>In the line:</b> ${esc(r.why)}</div><span class="tag ${tag[1]}">${tag[0]}</span>${srcHtml(r.src)}${dupHtml(r.dup)}</div>`;
 });
 document.getElementById("mineList").addEventListener("click",e=>{ const b=e.target.closest("[data-del]"); if(!b) return; const c=custom[+b.dataset.del]; custom.splice(+b.dataset.del,1); selected=selected.filter(x=>x!==cid(c.name)); saveCustom(); renderMine(); renderChips(); evaluate(); });
 document.getElementById("exportBtn").addEventListener("click",exportCsv);
